@@ -44,8 +44,14 @@ public final class PixelAssemblyCheck {
         var result=NativeSpriteAssembly.compose(textures);
         var occupied=new HashSet<Integer>();
         var counts=new HashMap<Character,Integer>();
+        boolean hasAxe=textures.stream().anyMatch(t->t.part()=='A');
+        var handle=textures.stream().filter(t->t.part()=='H').findFirst().orElseThrow();
+        int[] socket=NativeSpriteAssembly.socketContour(handle,result.size());
         for(var pixel:result.pixels()) {
             if(!occupied.add(pixel.x()+pixel.y()*result.size())) throw new AssertionError("Overlapping front surfaces");
+            if(hasAxe && pixel.part()=='P' && pixel.x()<=socket[pixel.y()]) {
+                throw new AssertionError("Pickaxe left arm intrudes into the axe blade");
+            }
             var source=textures.stream().filter(t->t.part()==pixel.part()).findFirst().orElseThrow();
             if((source.colors()[pixel.sourceX()+pixel.sourceY()*source.width()]>>>24)<128) {
                 throw new AssertionError("Join sampled transparent source");
@@ -60,6 +66,10 @@ public final class PixelAssemblyCheck {
             if(counts.getOrDefault(source.part(),0)<required) {
                 throw new AssertionError("Head hidden by join: "+source.part()+" "+counts+" minimum "+required);
             }
+        }
+        if(!hasAxe && textures.stream().anyMatch(t->t.part()=='P') && result.pixels().stream()
+                .noneMatch(pixel->pixel.part()=='P' && pixel.x()<=socket[pixel.y()])) {
+            throw new AssertionError("Pickaxe left arm was cut even though the axe slot is empty");
         }
         var reversed=new ArrayList<>(textures); Collections.reverse(reversed);
         if(!result.equals(NativeSpriteAssembly.compose(reversed))) {

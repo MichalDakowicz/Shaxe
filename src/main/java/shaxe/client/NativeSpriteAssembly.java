@@ -16,6 +16,8 @@ public final class NativeSpriteAssembly {
     public static Result compose(List<Texture> textures) {
         Texture stick = textures.stream().filter(t -> t.part() == 'H').findFirst().orElseThrow();
         int size = Math.min(64, textures.stream().mapToInt(t -> Math.max(t.width(), t.height())).max().orElse(16));
+        boolean hasAxe = textures.stream().anyMatch(t -> t.part() == 'A');
+        int[] socketContour = socketContour(stick, size);
         Map<Character, Sample[]> samples = new LinkedHashMap<>();
         Map<Character, int[]> depths = new LinkedHashMap<>();
         boolean[] headUnion = new boolean[size * size];
@@ -31,6 +33,9 @@ public final class NativeSpriteAssembly {
                 int sx = Math.min(texture.width() - 1, (int) ((x + 0.5) * texture.width() / size));
                 int sy = Math.min(texture.height() - 1, (int) ((y + 0.5) * texture.height() / size));
                 if (nativeMask[sx + sy * texture.width()]) {
+                    // The axe supplies the left blade. Cut the pick's left arm along the actual stepped
+                    // stick/socket contour, rather than leaving its horizontal bar underneath the axe.
+                    if (texture.part() == 'P' && hasAxe && x <= socketContour[y]) continue;
                     grid[x + y * size] = new Sample(sx, sy, texture.colors()[sx + sy * texture.width()]);
                     mask[x + y * size] = true;
                     if (texture.part() != 'H') headUnion[x + y * size] = true;
@@ -72,6 +77,25 @@ public final class NativeSpriteAssembly {
             result.add(new Pixel(chosen, sample.sourceX(), sample.sourceY(), x, y));
         }
         return new Result(size, List.copyOf(result));
+    }
+
+    public static int[] socketContour(Texture stick, int size) {
+        int[] result = new int[size];
+        java.util.Arrays.fill(result, -1);
+        for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) {
+            int sx = Math.min(stick.width() - 1, (int) ((x + 0.5) * stick.width() / size));
+            int sy = Math.min(stick.height() - 1, (int) ((y + 0.5) * stick.height() / size));
+            if ((stick.colors()[sx + sy * stick.width()] >>> 24) >= 128) result[y] = x;
+        }
+        int[] observed = result.clone();
+        for (int y = 0; y < size; y++) {
+            if (observed[y] >= 0) continue;
+            int nearest = -1;
+            for (int row = 0; row < size; row++) if (observed[row] >= 0
+                    && (nearest < 0 || Math.abs(row - y) < Math.abs(nearest - y))) nearest = row;
+            if (nearest >= 0) result[y] = observed[nearest] + nearest - y;
+        }
+        return result;
     }
 
     private static Sample interiorSample(Sample[] samples, int[] depth, int size, int x, int y, Sample original) {

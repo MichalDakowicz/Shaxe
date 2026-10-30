@@ -22,6 +22,10 @@ No new colors are painted. One shared occupancy mask emits side faces only aroun
 outside; there are no stacked front surfaces or internal walls between materials. Drawing independent
 heads at slightly different depths caused the previous broken-looking overlap and is no longer used.
 
+When an axe is installed, the pickaxe's left arm is removed along the stepped outer contour of the stick
+socket. The axe owns the left blade, while the pickaxe retains its right point. With no axe installed the
+pickaxe keeps its full native head; detached pickaxe heads also remain unchanged.
+
 Detached-head caches have at most 256 entries and assembled-tool caches at most 128 material combinations.
 Each baked model owns its caches; resource reload replaces the model and caches together. Head-local glint applies only to that
 head, while global enchantments give the complete tool glint. Broken heads retain their standard texture and

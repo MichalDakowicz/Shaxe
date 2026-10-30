@@ -11,7 +11,8 @@ import shaxe.client.NativeSpriteAssembly;
 public final class NativeSpritePreview {
     public static void main(String[] args) throws Exception {
         String[] materials={"wooden","stone","copper","iron","golden","diamond","netherite","mixed"};
-        BufferedImage sheet=new BufferedImage(1200,400,BufferedImage.TYPE_INT_ARGB);
+        boolean assembledOnly=args.length>2 && args[2].equals("assembled");
+        BufferedImage sheet=new BufferedImage(1200,assembledOnly?200:400,BufferedImage.TYPE_INT_ARGB);
         var graphics=sheet.createGraphics();
         graphics.setColor(new Color(35,38,43)); graphics.fillRect(0,0,1200,400);
         graphics.setFont(new Font("SansSerif",Font.PLAIN,14));
@@ -57,7 +58,8 @@ public final class NativeSpritePreview {
                 graphics.drawString(material+" "+kind,i*150+8,375);
             }
         }
-        graphics.dispose(); ImageIO.write(sheet,"PNG",new File(args[1],"native-sprite-preview.png"));
+        graphics.dispose(); ImageIO.write(sheet,"PNG",new File(args[1],
+                assembledOnly?"assembled-preview.png":"native-sprite-preview.png"));
         System.out.println("Verified eight native-pixel composites with all three heads and handle visible");
     }
 }
