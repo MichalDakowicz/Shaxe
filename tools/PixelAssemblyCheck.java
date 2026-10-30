@@ -49,7 +49,8 @@ public final class PixelAssemblyCheck {
         int[] socket=NativeSpriteAssembly.socketContour(handle,result.size());
         for(var pixel:result.pixels()) {
             if(!occupied.add(pixel.x()+pixel.y()*result.size())) throw new AssertionError("Overlapping front surfaces");
-            if(hasAxe && pixel.part()=='P' && pixel.x()<=socket[pixel.y()]) {
+            int originalRow=Math.min(result.size()-1,pixel.y()+Math.max(1,result.size()/16));
+            if(hasAxe && pixel.part()=='P' && pixel.x()<=socket[originalRow]) {
                 throw new AssertionError("Pickaxe left arm intrudes into the axe blade");
             }
             var source=textures.stream().filter(t->t.part()==pixel.part()).findFirst().orElseThrow();
@@ -68,7 +69,8 @@ public final class PixelAssemblyCheck {
             }
         }
         if(!hasAxe && textures.stream().anyMatch(t->t.part()=='P') && result.pixels().stream()
-                .noneMatch(pixel->pixel.part()=='P' && pixel.x()<=socket[pixel.y()])) {
+                .noneMatch(pixel->pixel.part()=='P'
+                        && pixel.x()<=socket[Math.min(result.size()-1,pixel.y()+Math.max(1,result.size()/16))])) {
             throw new AssertionError("Pickaxe left arm was cut even though the axe slot is empty");
         }
         var reversed=new ArrayList<>(textures); Collections.reverse(reversed);

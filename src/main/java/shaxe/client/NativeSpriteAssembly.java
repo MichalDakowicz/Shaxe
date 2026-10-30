@@ -30,12 +30,14 @@ public final class NativeSpriteAssembly {
             Sample[] grid = new Sample[size * size];
             boolean[] mask = new boolean[grid.length];
             for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) {
+                int sourceRow = y + ((texture.part() == 'P' || texture.part() == 'A') ? Math.max(1, size / 16) : 0);
+                if (sourceRow >= size) continue;
                 int sx = Math.min(texture.width() - 1, (int) ((x + 0.5) * texture.width() / size));
-                int sy = Math.min(texture.height() - 1, (int) ((y + 0.5) * texture.height() / size));
+                int sy = Math.min(texture.height() - 1, (int) ((sourceRow + 0.5) * texture.height() / size));
                 if (nativeMask[sx + sy * texture.width()]) {
                     // The axe supplies the left blade. Cut the pick's left arm along the actual stepped
                     // stick/socket contour, rather than leaving its horizontal bar underneath the axe.
-                    if (texture.part() == 'P' && hasAxe && x <= socketContour[y]) continue;
+                    if (texture.part() == 'P' && hasAxe && x <= socketContour[sourceRow]) continue;
                     grid[x + y * size] = new Sample(sx, sy, texture.colors()[sx + sy * texture.width()]);
                     mask[x + y * size] = true;
                     if (texture.part() != 'H') headUnion[x + y * size] = true;
@@ -57,9 +59,9 @@ public final class NativeSpriteAssembly {
                 if (part == 'H' || sample == null) continue;
                 double px = (x + 0.5) * 16 / size, py = (y + 0.5) * 16 / size;
                 double distance = switch (part) {
-                    case 'A' -> squared(px - 8, py - 5);
+                    case 'A' -> squared(px - 8, py - 4);
                     case 'S' -> squared(px - 12, py - 3.5);
-                    default -> Math.min(squared(px - 8, py - 2.5), squared(px - 13, py - 8.5));
+                    default -> Math.min(squared(px - 8, py - 1.5), squared(px - 13, py - 7.5));
                 };
                 // Source opacity contours dominate the seam; affinity keeps each blade one coherent piece.
                 double score = depths.get(part)[index] * 16.0 / size * 1.5 - distance * 0.12;

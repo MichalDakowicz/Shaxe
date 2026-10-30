@@ -25,6 +25,8 @@ heads at slightly different depths caused the previous broken-looking overlap an
 When an axe is installed, the pickaxe's left arm is removed along the stepped outer contour of the stick
 socket. The axe owns the left blade, while the pickaxe retains its right point. With no axe installed the
 pickaxe keeps its full native head; detached pickaxe heads also remain unchanged.
+The assembled pickaxe and axe pieces sit one vanilla pixel above their original texture position; the
+shovel and stick stay in place. The socket cut moves with the pickaxe rather than being recalculated across it.
 
 Detached-head caches have at most 256 entries and assembled-tool caches at most 128 material combinations.
 Each baked model owns its caches; resource reload replaces the model and caches together. Head-local glint applies only to that
