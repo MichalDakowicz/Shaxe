@@ -34,8 +34,7 @@ public final class NativeSpritePreview {
                 }
                 var assembly=NativeSpriteAssembly.compose(pieces);
                 for(var pixel:assembly.pixels()) {
-                    var source=pieces.stream().filter(piece->piece.part()==pixel.part()).findFirst().orElseThrow();
-                    icon.setRGB(pixel.x(),pixel.y(),source.colors()[pixel.sourceX()+pixel.sourceY()*16]);
+                    icon.setRGB(pixel.x(),pixel.y(),pixel.color());
                     if(owner[pixel.x()+pixel.y()*16]!=0) throw new AssertionError("Overlapping output pixel");
                     owner[pixel.x()+pixel.y()*16]=pixel.part();
                 }
@@ -60,6 +59,6 @@ public final class NativeSpritePreview {
         }
         graphics.dispose(); ImageIO.write(sheet,"PNG",new File(args[1],
                 assembledOnly?"assembled-preview.png":"native-sprite-preview.png"));
-        System.out.println("Verified eight native-pixel composites with all three heads and handle visible");
+        System.out.println("Verified eight generated composites with all three heads and handle visible");
     }
 }

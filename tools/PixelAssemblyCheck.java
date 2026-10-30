@@ -37,20 +37,16 @@ public final class PixelAssemblyCheck {
                 check(pieces); tested++;
             }
         }
-        System.out.println("Verified "+tested+" assemblies: unique pixels, native source colors, visible heads, missing slots, order-independent seams");
+        System.out.println("Verified "+tested+" assemblies: unique pixels, opaque source samples, visible heads, missing slots, order-independent seams");
     }
 
     private static void check(List<NativeSpriteAssembly.Texture> textures) {
         var result=NativeSpriteAssembly.compose(textures);
         var occupied=new HashSet<Integer>();
         var counts=new HashMap<Character,Integer>();
-        boolean hasAxe=textures.stream().anyMatch(t->t.part()=='A');
-        var handle=textures.stream().filter(t->t.part()=='H').findFirst().orElseThrow();
-        int[] socket=NativeSpriteAssembly.socketContour(handle,result.size());
         for(var pixel:result.pixels()) {
             if(!occupied.add(pixel.x()+pixel.y()*result.size())) throw new AssertionError("Overlapping front surfaces");
-            int originalRow=Math.min(result.size()-1,pixel.y()+Math.max(1,result.size()/16));
-            if(hasAxe && pixel.part()=='P' && pixel.x()<=socket[originalRow]) {
+            if(pixel.part()=='P' && pixel.x()<10) {
                 throw new AssertionError("Pickaxe left arm intrudes into the axe blade");
             }
             var source=textures.stream().filter(t->t.part()==pixel.part()).findFirst().orElseThrow();
@@ -67,11 +63,6 @@ public final class PixelAssemblyCheck {
             if(counts.getOrDefault(source.part(),0)<required) {
                 throw new AssertionError("Head hidden by join: "+source.part()+" "+counts+" minimum "+required);
             }
-        }
-        if(!hasAxe && textures.stream().anyMatch(t->t.part()=='P') && result.pixels().stream()
-                .noneMatch(pixel->pixel.part()=='P'
-                        && pixel.x()<=socket[Math.min(result.size()-1,pixel.y()+Math.max(1,result.size()/16))])) {
-            throw new AssertionError("Pickaxe left arm was cut even though the axe slot is empty");
         }
         var reversed=new ArrayList<>(textures); Collections.reverse(reversed);
         if(!result.equals(NativeSpriteAssembly.compose(reversed))) {

@@ -13,9 +13,11 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -28,12 +30,15 @@ import org.joml.Vector3f;
 import shaxe.HeadItem;
 import shaxe.HeadKind;
 import shaxe.Heads;
+import net.neoforged.neoforge.client.model.quad.BakedColors;
+import net.neoforged.neoforge.client.model.quad.BakedNormals;
 
 /** Native texture pieces are cut into one surface before meshing; material boundaries are not layered walls. */
 public final class GeneratedShaxeModel implements ItemModel {
     private final ModelRenderProperties properties;
     private final Matrix4fc transform;
     private final char onlyPart;
+    private final TextureAtlasSprite white;
     private final Map<Key, List<BakedQuad>> parts = new LinkedHashMap<>(32, 0.75f, true) {
         @Override protected boolean removeEldestEntry(Map.Entry<Key, List<BakedQuad>> eldest) {
             return this.size() > 256;
@@ -46,10 +51,12 @@ public final class GeneratedShaxeModel implements ItemModel {
         }
     };
 
-    private GeneratedShaxeModel(ModelRenderProperties properties, Matrix4fc transform, char onlyPart) {
+    private GeneratedShaxeModel(ModelRenderProperties properties, Matrix4fc transform, char onlyPart,
+            TextureAtlasSprite white) {
         this.properties = properties;
         this.transform = transform;
         this.onlyPart = onlyPart;
+        this.white = white;
     }
 
     @Override
@@ -79,7 +86,7 @@ public final class GeneratedShaxeModel implements ItemModel {
             materials.put(part, this.material(head, resolver, level, owner, seed));
         }
         AssemblyKey key = new AssemblyKey(stick.sprite(), sprite(materials, 'P'), sprite(materials, 'A'), sprite(materials, 'S'));
-        Map<Character, List<BakedQuad>> geometry = this.assemblies.computeIfAbsent(key, GeneratedShaxeModel::generateAssembly);
+        Map<Character, List<BakedQuad>> geometry = this.assemblies.computeIfAbsent(key, this::generateAssembly);
         for (var entry : materials.entrySet()) {
             char part = entry.getKey();
             this.layer(output, entry.getValue(), geometry.getOrDefault(part, List.of()), context,
@@ -140,7 +147,7 @@ public final class GeneratedShaxeModel implements ItemModel {
         return List.copyOf(result);
     }
 
-    private static Map<Character, List<BakedQuad>> generateAssembly(AssemblyKey key) {
+    private Map<Character, List<BakedQuad>> generateAssembly(AssemblyKey key) {
         Map<Character, TextureAtlasSprite> sprites = new LinkedHashMap<>();
         sprites.put('H', key.stick());
         if (key.pickaxe() != null) sprites.put('P', key.pickaxe());
@@ -161,7 +168,8 @@ public final class GeneratedShaxeModel implements ItemModel {
             // A shared occupancy mask emits side walls only at the outside of the complete tool. The old
             // independent meshes added walls and duplicate front faces through the middle of the head.
             addPixel(result.computeIfAbsent(pixel.part(), ignored -> new ArrayList<>()), sprites.get(pixel.part()),
-                    pixel.sourceX(), pixel.sourceY(), pixel.x(), pixel.y(), size, size, occupied);
+                    pixel.sourceX(), pixel.sourceY(), pixel.x(), pixel.y(), size, size, occupied,
+                    pixel.color(), this.white);
         }
         result.replaceAll((part, quads) -> List.copyOf(quads));
         return Map.copyOf(result);
@@ -169,21 +177,33 @@ public final class GeneratedShaxeModel implements ItemModel {
 
     private static void addPixel(List<BakedQuad> result, TextureAtlasSprite sprite, int sx, int sy,
             int x, int y, int width, int height, boolean[] occupied) {
+        addPixel(result,sprite,sx,sy,x,y,width,height,occupied,0,null);
+    }
+
+    private static void addPixel(List<BakedQuad> result, TextureAtlasSprite sprite, int sx, int sy,
+            int x, int y, int width, int height, boolean[] occupied, int desiredColor, TextureAtlasSprite white) {
+        int color=0xFFFFFFFF;
+        if(desiredColor!=0 && desiredColor!=sprite.getPixelRGBA(0,sx,sy)) {
+            // Reference calibration includes shades not present in the installed Copper tool palette and
+            // Netherite handle colors absent from the stick. A neutral texel carries the generated ARGB
+            // exactly, without a second painted item texture or a combinatorial atlas of material variants.
+            sprite=white;sx=0;sy=0;color=desiredColor;
+        }
         var info = BakedQuad.MaterialInfo.of(new Material.Baked(sprite, false), sprite.transparency(), -1, false, 0, false);
         long uv = UVPair.pack(sprite.getU((sx + 0.5f) / sprite.contents().width()),
                 sprite.getV((sy + 0.5f) / sprite.contents().height()));
         float left = x / (float) width, right = (x + 1) / (float) width;
         float bottom = (height - 1 - y) / (float) height, top = (height - y) / (float) height;
         float front = 8.5f / 16, back = 7.5f / 16;
-        face(result, info, uv, Direction.SOUTH, left,bottom,front, right,bottom,front, right,top,front, left,top,front);
-        face(result, info, uv, Direction.NORTH, right,bottom,back, left,bottom,back, left,top,back, right,top,back);
-        if (!occupied(occupied,width,height,x-1,y)) face(result,info,uv,Direction.WEST,
+        face(result, info, uv, color, Direction.SOUTH, left,bottom,front, right,bottom,front, right,top,front, left,top,front);
+        face(result, info, uv, color, Direction.NORTH, right,bottom,back, left,bottom,back, left,top,back, right,top,back);
+        if (!occupied(occupied,width,height,x-1,y)) face(result,info,uv,color,Direction.WEST,
                 left,bottom,back, left,bottom,front, left,top,front, left,top,back);
-        if (!occupied(occupied,width,height,x+1,y)) face(result,info,uv,Direction.EAST,
+        if (!occupied(occupied,width,height,x+1,y)) face(result,info,uv,color,Direction.EAST,
                 right,bottom,front, right,bottom,back, right,top,back, right,top,front);
-        if (!occupied(occupied,width,height,x,y-1)) face(result,info,uv,Direction.UP,
+        if (!occupied(occupied,width,height,x,y-1)) face(result,info,uv,color,Direction.UP,
                 left,top,front, right,top,front, right,top,back, left,top,back);
-        if (!occupied(occupied,width,height,x,y+1)) face(result,info,uv,Direction.DOWN,
+        if (!occupied(occupied,width,height,x,y+1)) face(result,info,uv,color,Direction.DOWN,
                 left,bottom,back, right,bottom,back, right,bottom,front, left,bottom,front);
     }
 
@@ -191,11 +211,12 @@ public final class GeneratedShaxeModel implements ItemModel {
         return x >= 0 && y >= 0 && x < width && y < height && pixels[x + y * width];
     }
 
-    private static void face(List<BakedQuad> out, BakedQuad.MaterialInfo material, long uv, Direction direction,
+    private static void face(List<BakedQuad> out, BakedQuad.MaterialInfo material, long uv, int color, Direction direction,
             float ax,float ay,float az,float bx,float by,float bz,
             float cx,float cy,float cz,float dx,float dy,float dz) {
         out.add(new BakedQuad(new Vector3f(ax,ay,az),new Vector3f(bx,by,bz),
-                new Vector3f(cx,cy,cz),new Vector3f(dx,dy,dz),uv,uv,uv,uv,direction,material));
+                new Vector3f(cx,cy,cz),new Vector3f(dx,dy,dz),uv,uv,uv,uv,direction,material,
+                BakedNormals.UNSPECIFIED,BakedColors.of(color)));
     }
 
     public record Unbaked(String part) implements ItemModel.Unbaked {
@@ -207,7 +228,9 @@ public final class GeneratedShaxeModel implements ItemModel {
         @Override public ItemModel bake(ItemModel.BakingContext context, Matrix4fc transform) {
             var resolved = context.blockModelBaker().getModel(BASE);
             return new GeneratedShaxeModel(ModelRenderProperties.fromResolvedModel(context.blockModelBaker(),
-                    resolved, resolved.getTopTextureSlots()), transform, this.part.isEmpty() ? (char) 0 : this.part.charAt(0));
+                    resolved, resolved.getTopTextureSlots()), transform, this.part.isEmpty() ? (char) 0 : this.part.charAt(0),
+                    context.sprites().get(new SpriteId(TextureAtlas.LOCATION_ITEMS,
+                            Identifier.fromNamespaceAndPath("shaxe","item/pixel"))));
         }
     }
 }

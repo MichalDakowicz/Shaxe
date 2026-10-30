@@ -34,8 +34,9 @@ Mining uses the appropriate intact native head and its harvest tier. Axe strippi
 shovel path creation and campfire extinguishing delegate to the original tool. Combat uses the axe, with an
 intact pickaxe or shovel as fallback.
 
-The item sprite combines the original loaded Minecraft tool textures, keeping their pixels and outlines.
-Mixed materials keep each head's native artwork; resource reload rebuilds the models. Templates use the
+The item sprite is generated from a shared pixel stencil matching the supplied texture reference.
+Each head uses its own material palette, extracted automatically for modded tools and resource packs.
+Resource reload rebuilds the models. Templates use the
 standard Minecraft upgrade-template texture. See [generated sprite details](docs/GENERATED-SPRITES.md).
 
 Aetherial Enchanting integration is deliberately deferred.
