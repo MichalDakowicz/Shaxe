@@ -1,0 +1,9 @@
+{
+  "setup_ticks": 0,
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "max_ticks": 100,
+  "required": true,
+  "function": "shaxe:survival_block_drops",
+  "structure": "minecraft:empty"
+}

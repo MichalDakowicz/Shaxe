@@ -1,0 +1,16 @@
+{
+  "result": {
+    "id": "shaxe:shaxe"
+  },
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "minecraft:stick",
+    "I": "minecraft:iron_nugget"
+  },
+  "category": "equipment",
+  "pattern": [
+    " I ",
+    " S ",
+    " S "
+  ]
+}

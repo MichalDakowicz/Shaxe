@@ -1,0 +1,9 @@
+{
+  "structure": "minecraft:empty",
+  "setup_ticks": 0,
+  "function": "shaxe:crafting_head_extraction",
+  "environment": "minecraft:default",
+  "max_ticks": 100,
+  "required": true,
+  "type": "minecraft:function"
+}

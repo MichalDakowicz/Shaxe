@@ -1,0 +1,19 @@
+license="MIT"
+[[mods]]
+modId="shaxe"
+version="0.1.0"
+displayName="Shaxe"
+authors="Michu"
+description="Composable paxels with independent tool heads and generated sprites"
+[[mixins]]
+config="shaxe.mixins.json"
+[[dependencies.shaxe]]
+modId="neoforge"
+type="required"
+versionRange="[26.2.0.63,)"
+side="BOTH"
+[[dependencies.shaxe]]
+modId="minecraft"
+type="required"
+versionRange="[26.2]"
+side="BOTH"

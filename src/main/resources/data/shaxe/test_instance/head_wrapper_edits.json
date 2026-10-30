@@ -1,0 +1,9 @@
+{
+  "max_ticks": 100,
+  "environment": "minecraft:default",
+  "function": "shaxe:head_wrapper_edits",
+  "required": true,
+  "setup_ticks": 0,
+  "type": "minecraft:function",
+  "structure": "minecraft:empty"
+}

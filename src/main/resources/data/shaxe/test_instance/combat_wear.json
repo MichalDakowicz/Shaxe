@@ -1,0 +1,9 @@
+{
+  "structure": "minecraft:empty",
+  "setup_ticks": 0,
+  "type": "minecraft:function",
+  "function": "shaxe:combat_wear",
+  "required": true,
+  "environment": "minecraft:default",
+  "max_ticks": 100
+}

@@ -1,0 +1,32 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.144'
+}
+version = mod_version
+group = mod_group_id
+base { archivesName = mod_id }
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+repositories { mavenCentral() }
+neoForge {
+    version = project.neo_version
+    runs {
+        client {
+            client()
+            if (providers.gradleProperty('shaxeClientCheck').isPresent()) {
+                systemProperty 'shaxe.clientCheck', 'true'
+                programArguments.addAll '--width', '1200', '--height', '900'
+                if (providers.gradleProperty('shaxeClientWorld').isPresent()) {
+                    programArguments.addAll '--quickPlaySingleplayer', providers.gradleProperty('shaxeClientWorld').get()
+                }
+            }
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('build/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'shaxe.tests', 'true'
+        }
+    }
+    mods { shaxe { sourceSet(sourceSets.main) } }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

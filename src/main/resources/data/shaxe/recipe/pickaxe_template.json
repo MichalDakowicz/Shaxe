@@ -1,0 +1,16 @@
+{
+  "result": {
+    "id": "shaxe:pickaxe_template",
+    "count": 4
+  },
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "P": "minecraft:paper",
+    "F": "minecraft:flint"
+  },
+  "category": "equipment",
+  "pattern": [
+    "PPP",
+    " F "
+  ]
+}

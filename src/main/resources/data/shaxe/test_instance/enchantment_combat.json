@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "max_ticks": 140,
+  "environment": "minecraft:default",
+  "function": "shaxe:enchantment_combat",
+  "structure": "minecraft:empty",
+  "setup_ticks": 0,
+  "type": "minecraft:function"
+}

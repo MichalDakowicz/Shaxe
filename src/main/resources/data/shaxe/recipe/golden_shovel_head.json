@@ -1,0 +1,17 @@
+{
+  "kind": "shovel",
+  "category": "equipment",
+  "key": {
+    "X": "#minecraft:gold_tool_materials",
+    "F": "minecraft:flint"
+  },
+  "source_tool": {
+    "id": "minecraft:golden_shovel"
+  },
+  "pattern": [
+    "X",
+    "F",
+    "F"
+  ],
+  "type": "shaxe:head_crafting"
+}

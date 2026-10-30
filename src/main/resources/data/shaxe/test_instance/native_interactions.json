@@ -1,0 +1,9 @@
+{
+  "structure": "minecraft:empty",
+  "required": true,
+  "function": "shaxe:native_interactions",
+  "type": "minecraft:function",
+  "setup_ticks": 0,
+  "max_ticks": 100,
+  "environment": "minecraft:default"
+}

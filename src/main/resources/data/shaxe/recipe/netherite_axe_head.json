@@ -1,0 +1,16 @@
+{
+  "kind": "axe",
+  "category": "equipment",
+  "key": {
+    "X": "minecraft:netherite_ingot",
+    "F": "minecraft:flint"
+  },
+  "source_tool": {
+    "id": "minecraft:netherite_axe"
+  },
+  "pattern": [
+    "XX",
+    "XF"
+  ],
+  "type": "shaxe:head_crafting"
+}

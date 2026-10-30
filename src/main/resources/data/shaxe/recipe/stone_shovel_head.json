@@ -1,0 +1,17 @@
+{
+  "kind": "shovel",
+  "category": "equipment",
+  "key": {
+    "X": "#minecraft:stone_tool_materials",
+    "F": "minecraft:flint"
+  },
+  "source_tool": {
+    "id": "minecraft:stone_shovel"
+  },
+  "pattern": [
+    "X",
+    "F",
+    "F"
+  ],
+  "type": "shaxe:head_crafting"
+}

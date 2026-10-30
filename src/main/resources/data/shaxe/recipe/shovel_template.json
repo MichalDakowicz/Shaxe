@@ -1,0 +1,17 @@
+{
+  "result": {
+    "id": "shaxe:shovel_template",
+    "count": 4
+  },
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "P": "minecraft:paper",
+    "F": "minecraft:flint"
+  },
+  "category": "equipment",
+  "pattern": [
+    "P",
+    "F",
+    "F"
+  ]
+}
