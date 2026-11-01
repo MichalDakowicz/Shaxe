@@ -1,0 +1,19 @@
+// Run from the project root: ./gradlew -I tools/generated-model-bake-check.gradle generatedModelBakeCheck
+gradle.projectsEvaluated {
+    def project = gradle.rootProject
+    def fixture = project.sourceSets.create('generatedModelBakeCheck') {
+        java.srcDir 'tools'
+        java.include 'GeneratedModelBakeCheck.java'
+        compileClasspath += project.sourceSets.main.output + project.sourceSets.main.compileClasspath
+        runtimeClasspath += project.sourceSets.main.output + project.sourceSets.main.runtimeClasspath
+    }
+    project.tasks.register('generatedModelBakeCheck', JavaExec) {
+        dependsOn fixture.classesTaskName
+        classpath = fixture.runtimeClasspath
+        mainClass = 'shaxe.client.GeneratedModelBakeCheck'
+        javaLauncher = project.javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
+        jvmArgs '--enable-native-access=ALL-UNNAMED', '--sun-misc-unsafe-memory-access=allow'
+    }
+}

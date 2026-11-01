@@ -13,11 +13,9 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -227,10 +225,14 @@ public final class GeneratedShaxeModel implements ItemModel {
         @Override public void resolveDependencies(ResolvableModel.Resolver resolver) { resolver.markDependency(BASE); }
         @Override public ItemModel bake(ItemModel.BakingContext context, Matrix4fc transform) {
             var resolved = context.blockModelBaker().getModel(BASE);
+            // Item models bake during reload preparation, before the new atlas is installed. The old
+            // live SpriteGetter lookup failed on first load and could retain the previous atlas on reload;
+            // materials resolve against the pending stitched atlas used by the rest of this bake.
+            var white = context.blockModelBaker().materials()
+                    .get(new Material(Identifier.fromNamespaceAndPath("shaxe", "item/pixel")), resolved).sprite();
             return new GeneratedShaxeModel(ModelRenderProperties.fromResolvedModel(context.blockModelBaker(),
                     resolved, resolved.getTopTextureSlots()), transform, this.part.isEmpty() ? (char) 0 : this.part.charAt(0),
-                    context.sprites().get(new SpriteId(TextureAtlas.LOCATION_ITEMS,
-                            Identifier.fromNamespaceAndPath("shaxe","item/pixel"))));
+                    white);
         }
     }
 }

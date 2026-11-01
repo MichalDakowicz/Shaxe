@@ -17,6 +17,8 @@ The model samples matching colors directly from the loaded source atlas. Referen
 the source use a neutral white utility texel with per-quad ARGB colors. This also supports the Netherite
 handle without changing Minecraft's stick asset. No generated resource pack is installed. One occupancy
 mask emits only external side walls; material boundaries have no duplicate surfaces.
+The neutral texel is resolved through the pending material baker. Accessing the live atlas during
+model preparation fails on the first startup and can retain stale sprite coordinates after a reload.
 
 Detached heads still use NativeSpriteLayout's source-art extraction: align the loaded stick with the
 tool shaft and subtract matching or recolored handle pixels. Their nonrectangular native head shapes
@@ -29,6 +31,9 @@ with an empty red durability section.
 
 ## Verification
 
+- `gradlew -I tools/generated-model-bake-check.gradle generatedModelBakeCheck` invokes the real
+  generated-model bake with an unavailable live atlas and then a stale live atlas, checking all four
+  item types use the pending reload's sprite without launching a client
 - tools/ImportSpriteReference.java reproduces the shared stencil and calibrated palettes from the
   original 3330×520 reference and installed vanilla source textures
 - tools/ReferenceGoalCheck.java compares all seven generated sprites against reference fingerprints

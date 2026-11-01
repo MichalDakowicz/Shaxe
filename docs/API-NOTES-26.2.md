@@ -2,8 +2,13 @@
 
 Verified against the extracted Minecraft 26.2 and NeoForge 26.2.0.63 sources:
 
-- ItemModel.BakingContext.sprites().get(SpriteId) resolves an item atlas sprite at bake time
-- new SpriteId(TextureAtlas.LOCATION_ITEMS, Identifier) addresses that sprite
+- resolve custom item materials during baking with
+  context.blockModelBaker().materials().get(new Material(spriteIdentifier), resolvedModel).sprite()
+- ItemModel.BakingContext.sprites() exposes the live AtlasManager, whose sprite lookup is populated
+  only after upload; calling it from Unbaked.bake on a cold start throws Atlas not initialized and
+  causes the generated item model to be replaced by the purple-and-black missing model
+- MaterialBaker uses the pending SpriteLoader.Preparations, so it resolves the current reload's
+  sprites before upload rather than the previous reload's atlas
 - the item atlas directory source includes textures/item across namespaces, including Shaxe's
   neutral item/pixel utility texture
 - the extended BakedQuad constructor accepts BakedNormals and BakedColors; BakedColors.of(int)
