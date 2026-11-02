@@ -37,8 +37,7 @@ final class HeadCraftingGameTests {
             {Items.COPPER_INGOT, Items.COPPER_PICKAXE, Items.COPPER_AXE, Items.COPPER_SHOVEL},
             {Items.IRON_INGOT, Items.IRON_PICKAXE, Items.IRON_AXE, Items.IRON_SHOVEL},
             {Items.GOLD_INGOT, Items.GOLDEN_PICKAXE, Items.GOLDEN_AXE, Items.GOLDEN_SHOVEL},
-            {Items.DIAMOND, Items.DIAMOND_PICKAXE, Items.DIAMOND_AXE, Items.DIAMOND_SHOVEL},
-            {Items.NETHERITE_INGOT, Items.NETHERITE_PICKAXE, Items.NETHERITE_AXE, Items.NETHERITE_SHOVEL}
+            {Items.DIAMOND, Items.DIAMOND_PICKAXE, Items.DIAMOND_AXE, Items.DIAMOND_SHOVEL}
         };
         for (Item[] material : materials) {
             for (HeadKind kind : HeadKind.values()) {

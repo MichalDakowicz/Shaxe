@@ -44,6 +44,7 @@ public final class ShaxeGameTests {
         TESTS.register("head_conversion_roundtrip", () -> HeadCraftingGameTests::conversion);
         TESTS.register("head_wrapper_edits", () -> HeadCraftingGameTests::wrapperEdits);
         TESTS.register("smithing_head_installation", () -> SmithingHeadGameTests::install);
+        TESTS.register("direct_crafting_and_upgrades", () -> ShaxeUpgradeGameTests::run);
         TESTS.register("crafting_head_extraction", () -> SmithingHeadGameTests::extract);
         TESTS.register("frame_and_template_recipes", () -> SmithingHeadGameTests::recipes);
         TESTS.register("enchantment_mining_loot", () -> EnchantmentGameplayGameTests::loot);
@@ -52,9 +53,13 @@ public final class ShaxeGameTests {
         TESTS.register("enchantment_combat", () -> EnchantmentGameplayGameTests::combat);
         TESTS.register("enchantment_mending_xp", () -> EnchantmentGameplayGameTests::mending);
         TESTS.register("enchantment_native_menus", () -> EnchantmentMenuGameTests::enchanting);
+        TESTS.register("anvil_workshop", () -> AnvilWorkshopGameTests::run);
+        TESTS.register("aetherial_shared_integrity", () -> AetherialShaxeGameTests::run);
+        TESTS.register("half_durability", () -> HeadWearGameTests::run);
         TESTS.register("enchantment_workstation_guards", () -> EnchantmentMenuGameTests::guards);
         TESTS.register("enchantment_extract_reinstall", () -> EnchantmentMenuGameTests::reinstall);
         TESTS.register("head_status_tooltip", () -> HeadStatusGameTests::run);
+        TESTS.register("enchant_manager", () -> EnchantManagerGameTests::run);
     }
 
     private ShaxeGameTests() {}
@@ -216,7 +221,7 @@ public final class ShaxeGameTests {
         shaxe.getItem().mineBlock(shaxe, helper.getLevel(), Blocks.STONE.defaultBlockState(),
             helper.absolutePos(new BlockPos(1, 1, 1)), player);
         ItemStack worn = Heads.get(shaxe, HeadKind.PICKAXE);
-        require(helper, worn.getDamageValue() == 10 && worn.getMaxDamage() == 73, "Foreign material durability changed");
+        require(helper, worn.getDamageValue() == 5 && worn.getMaxDamage() == 36, "Foreign head did not receive half native durability");
         require(helper, "foreign component survives".equals(worn.get(MaterialFixture.PAYLOAD.get())), "Foreign component lost during wear");
         var ops = helper.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
         ItemStack loaded = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, shaxe).getOrThrow()).getOrThrow();

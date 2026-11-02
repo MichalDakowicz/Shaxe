@@ -1,0 +1,25 @@
+{
+  "heads": [
+    {
+      "id": "minecraft:iron_pickaxe"
+    },
+    {
+      "id": "minecraft:diamond_axe"
+    },
+    {
+      "id": "minecraft:golden_shovel"
+    }
+  ],
+  "pattern": [
+    "HPP",
+    "AS ",
+    " S "
+  ],
+  "key": {
+    "P": "#minecraft:iron_tool_materials",
+    "A": "#minecraft:diamond_tool_materials",
+    "S": "minecraft:stick",
+    "H": "#minecraft:gold_tool_materials"
+  },
+  "type": "shaxe:shaxe_crafting"
+}

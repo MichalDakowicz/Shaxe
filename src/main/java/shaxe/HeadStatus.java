@@ -11,6 +11,14 @@ import shaxe.logic.DurabilitySegments;
 public final class HeadStatus {
     private HeadStatus() {}
 
+    public static boolean showDurability(ItemStack stack) {
+        for (HeadKind kind : HeadKind.values()) {
+            ItemStack head = Heads.get(stack, kind);
+            if (head.isEmpty() || head.isDamaged() || head.isBroken()) return true;
+        }
+        return false;
+    }
+
     public static int filledPixels(ItemStack head, int width) {
         if (head.isEmpty()) return 0;
         return !head.isDamageableItem() ? width
@@ -40,11 +48,8 @@ public final class HeadStatus {
             output.accept(Component.translatable("tooltip.shaxe.head", label, head.getHoverName())
                     .withStyle(ChatFormatting.GRAY));
             output.accept(Component.literal("  ").append(durability(head)));
-            for (var enchantment : head.getTagEnchantments().entrySet()) {
-                output.accept(Component.literal("  ").append(Enchantment.getFullname(
-                        enchantment.getKey(), enchantment.getIntValue())));
-            }
         }
+        EnchantmentGroups.rows(shaxe).forEach(output);
         output.accept(Component.translatable("tooltip.shaxe.bar_order").withStyle(ChatFormatting.DARK_GRAY));
         output.accept(Component.translatable("tooltip.shaxe.extract").withStyle(ChatFormatting.DARK_GRAY));
         if (!shaxe.getTagEnchantments().isEmpty()) {
