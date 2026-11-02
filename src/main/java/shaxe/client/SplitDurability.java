@@ -12,10 +12,11 @@ final class SplitDurability {
 
     static void register(RegisterItemDecorationsEvent event) {
         event.register(Shaxe.SHAXE.get(), (graphics, font, stack, x, y) -> {
+            if (!HeadStatus.showDurability(stack)) return false;
             // Fixed left-to-right pickaxe/axe/shovel sections retain identity even when one head is missing.
             for (HeadKind kind : HeadKind.values()) {
                 int left = x + 1 + kind.ordinal() * 5;
-                int width = kind == HeadKind.SHOVEL ? 3 : 4;
+                int width = 4;
                 var head = Heads.get(stack, kind);
                 graphics.fill(left, y + 13, left + width, y + 15, 0xFF151515);
                 if (head.isEmpty()) {

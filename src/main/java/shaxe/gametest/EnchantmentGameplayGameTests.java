@@ -175,6 +175,8 @@ final class EnchantmentGameplayGameTests {
         ItemStack axe = new ItemStack(Items.IRON_AXE);
         axe.setDamageValue(20);
         ItemStack stack = Heads.create(pick, axe, new ItemStack(Items.IRON_SHOVEL));
+        int installedPickCapacity = Heads.get(stack, HeadKind.PICKAXE).getMaxDamage();
+        int installedAxeDamage = Heads.get(stack, HeadKind.AXE).getDamageValue();
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         var pos = helper.absolutePos(new BlockPos(1, 1, 1));
         ExperienceOrb orb = new ExperienceOrb(helper.getLevel(), pos.getX(), pos.getY(), pos.getZ(), 3);
@@ -199,14 +201,14 @@ final class EnchantmentGameplayGameTests {
         }
         player.takeXpDelay = 0;
         orb.playerTouch(player);
-        require(helper, Heads.get(stack, HeadKind.PICKAXE).getDamageValue() == pick.getMaxDamage() - 6
+        require(helper, Heads.get(stack, HeadKind.PICKAXE).getDamageValue() == installedPickCapacity - 6
             && !Heads.get(stack, HeadKind.PICKAXE).isBroken(), "Actual XP pickup failed to restore broken head with local Mending");
         require(helper, !orb.isRemoved() && orb.getValue() == 3, "Repair changed shared merged-orb value or consumed multiple counts");
         player.takeXpDelay = 0;
         orb.playerTouch(player);
-        require(helper, Heads.get(stack, HeadKind.PICKAXE).getDamageValue() == pick.getMaxDamage() - 12
+        require(helper, Heads.get(stack, HeadKind.PICKAXE).getDamageValue() == installedPickCapacity - 12
             && orb.isRemoved(), "Second merged-orb unit lost XP or was not consumed");
-        require(helper, Heads.get(stack, HeadKind.AXE).getDamageValue() == 20, "Local Mending repaired an unrelated head");
+        require(helper, Heads.get(stack, HeadKind.AXE).getDamageValue() == installedAxeDamage, "Local Mending repaired an unrelated head");
         stack.enchant(enchantment(helper, Enchantments.MENDING), 1);
         ItemStack fixed = Heads.get(stack, HeadKind.PICKAXE);
         fixed.setDamageValue(0);
@@ -214,7 +216,7 @@ final class EnchantmentGameplayGameTests {
         ExperienceOrb global = new ExperienceOrb(helper.getLevel(), pos.getX(), pos.getY(), pos.getZ(), 3);
         player.takeXpDelay = 0;
         global.playerTouch(player);
-        require(helper, Heads.get(stack, HeadKind.AXE).getDamageValue() == 14, "Global Mending did not repair another eligible head");
+        require(helper, Heads.get(stack, HeadKind.AXE).getDamageValue() == installedAxeDamage - 6, "Global Mending did not repair another eligible head");
         player.discard();
         helper.succeed();
     }

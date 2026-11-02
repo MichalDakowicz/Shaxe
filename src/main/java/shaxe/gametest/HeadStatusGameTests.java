@@ -13,6 +13,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.enchantment.Enchantments;
 import shaxe.HeadKind;
 import shaxe.HeadStatus;
+import shaxe.HeadWear;
+import shaxe.EnchantmentGroups;
 import shaxe.Heads;
 import shaxe.logic.DurabilitySegments;
 
@@ -25,6 +27,26 @@ final class HeadStatusGameTests {
     }
 
     static void run(GameTestHelper helper) {
+        ItemStack full = Heads.create(new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.DIAMOND_AXE), new ItemStack(Items.DIAMOND_SHOVEL));
+        if (HeadStatus.showDurability(full)) helper.fail("Full three-head tool displayed durability bars");
+        ItemStack worn = Heads.get(full, HeadKind.SHOVEL);
+        worn.setDamageValue(1);
+        Heads.set(full, HeadKind.SHOVEL, worn);
+        if (!HeadStatus.showDurability(full) || HeadStatus.filledPixels(Heads.get(full, HeadKind.PICKAXE), 4) != 4) {
+            helper.fail("One damaged head did not retain all equal-width segments");
+        }
+        var enchants = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        for (HeadKind kind : HeadKind.values()) {
+            ItemStack head = Heads.get(full, kind);
+            head.enchant(enchants.getOrThrow(Enchantments.MENDING), 1);
+            head.enchant(enchants.getOrThrow(Enchantments.UNBREAKING), 3);
+            head.enchant(enchants.getOrThrow(Enchantments.EFFICIENCY), kind == HeadKind.PICKAXE ? 7 : 5);
+            Heads.set(full, kind, head);
+        }
+        ItemStack beforeGrouping = full.copy();
+        if (EnchantmentGroups.rows(full).size() != 4 || !ItemStack.isSameItemSameComponents(beforeGrouping, full)) {
+            helper.fail("Common enchantment display duplicated equal entries, merged different levels, or changed stored enchants");
+        }
         ItemStack pick = new ItemStack(Items.DIAMOND_PICKAXE);
         pick.setDamageValue(pick.getMaxDamage());
         ItemStack axe = new ItemStack(Items.IRON_AXE);
@@ -49,7 +71,7 @@ final class HeadStatusGameTests {
                 instanceof TranslatableContents text && text.getKey().equals("tooltip.shaxe.unbreakable"))) {
             helper.fail("Unbreakable head displayed as exhausted");
         }
-        if (!Heads.get(shaxe, HeadKind.PICKAXE).isBroken() || Heads.get(shaxe, HeadKind.AXE).getDamageValue()
+        if (!Heads.get(shaxe, HeadKind.PICKAXE).isBroken() || HeadWear.detach(Heads.get(shaxe, HeadKind.AXE)).getDamageValue()
                 != axe.getDamageValue()) helper.fail("Tooltip generation changed native durability");
         helper.succeed();
     }

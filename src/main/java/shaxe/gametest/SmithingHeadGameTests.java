@@ -71,7 +71,7 @@ final class SmithingHeadGameTests {
             ItemStack installed = menu.getSlot(3).safeTake(1, 1, player);
             require(helper, installed.getCount() == 1 && menu.getSlot(0).getItem().getCount() == 1
                 && menu.getSlot(1).getItem().isEmpty() && menu.getSlot(2).getItem().isEmpty(), "Native smithing consumed wrong inputs/counts");
-            require(helper, ItemStack.isSameItemSameComponents(nativeSource, Heads.get(installed, kind)), "Installation changed native source components");
+            require(helper, ItemStack.isSameItemSameComponents(nativeSource, shaxe.HeadWear.detach(Heads.get(installed, kind))), "Installation lost original native source state");
             for (HeadKind other : HeadKind.values()) {
                 if (other != kind) {
                     require(helper, ItemStack.isSameItemSameComponents(Heads.get(originalFrame, other), Heads.get(installed, other)),
@@ -114,7 +114,7 @@ final class SmithingHeadGameTests {
             require(helper, ItemStack.isSameItemSameComponents(original, frame), "Extraction preview mutated the input");
             ItemStack extracted = menu.getSlot(0).safeTake(1, 1, player);
             require(helper, extracted.getCount() == 1 && extracted.getItem() instanceof HeadItem
-                && ItemStack.isSameItemSameComponents(Heads.get(original, kind), HeadItem.unwrap(extracted)), "Extraction lost native head/components");
+                && ItemStack.isSameItemSameComponents(shaxe.HeadWear.detach(Heads.get(original, kind)), HeadItem.unwrap(extracted)), "Extraction lost native head/components");
             ItemStack remainder = menu.getSlot(1).getItem();
             require(helper, remainder.is(Shaxe.SHAXE.get()) && remainder.getCount() == 1 && Heads.get(remainder, kind).isEmpty(),
                 "Extraction did not return exactly one frame with target removed");

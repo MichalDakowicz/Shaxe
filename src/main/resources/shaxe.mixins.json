@@ -3,6 +3,7 @@
   "minVersion": "0.8",
   "package": "shaxe.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["ExperienceOrbMixin"],
+  "mixins": ["ExperienceOrbMixin", "SmithingMenuMixin", "AnvilMenuMixin", "AetherialEnchantmentsMixin", "AetherialRenewalMixin", "AetherialIntegrityGrantMixin", "AetherialQuickstripperMixin"],
+  "client": ["SlotAccessor", "ContainerScreenAccessor", "SmithingScreenMixin", "AnvilScreenMixin"],
   "injectors": {"defaultRequire": 1}
 }

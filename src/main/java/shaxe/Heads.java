@@ -27,9 +27,13 @@ public final class Heads {
         if (!head.isEmpty() && !kind.accepts(head)) {
             throw new IllegalArgumentException("Tool does not match " + kind);
         }
+        SharedIntegrity.normalize(shaxe);
         NonNullList<ItemStack> heads = NonNullList.withSize(HeadKind.values().length, ItemStack.EMPTY);
         shaxe.getOrDefault(Shaxe.HEADS.get(), ItemContainerContents.EMPTY).copyInto(heads);
-        heads.set(kind.ordinal(), head.copyWithCount(head.isEmpty() ? 0 : 1));
+        SharedIntegrity.adopt(shaxe, head);
+        ItemStack stored = HeadWear.install(head);
+        SharedIntegrity.strip(stored);
+        heads.set(kind.ordinal(), stored);
         shaxe.set(Shaxe.HEADS.get(), ItemContainerContents.fromItems(heads));
         refreshCombat(shaxe);
     }

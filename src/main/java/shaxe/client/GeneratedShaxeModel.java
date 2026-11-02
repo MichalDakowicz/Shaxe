@@ -2,6 +2,7 @@ package shaxe.client;
 
 import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +38,7 @@ public final class GeneratedShaxeModel implements ItemModel {
     private final Matrix4fc transform;
     private final char onlyPart;
     private final TextureAtlasSprite white;
+    private final Map<List<BakedQuad>, List<BakedQuad>> guiQuads = new IdentityHashMap<>();
     private final Map<Key, List<BakedQuad>> parts = new LinkedHashMap<>(32, 0.75f, true) {
         @Override protected boolean removeEldestEntry(Map.Entry<Key, List<BakedQuad>> eldest) {
             return this.size() > 256;
@@ -102,13 +104,31 @@ public final class GeneratedShaxeModel implements ItemModel {
         if (quads.isEmpty()) return;
         var layer = output.newLayer();
         this.properties.applyToLayer(layer, context);
+        // The inventory is a pixel icon: display its sampled palette without directional dimming.
+        // A separate GUI material retains the existing shaded geometry and lighting in the hand/world.
+        if (context == ItemDisplayContext.GUI) layer.setUsesBlockLight(false);
         layer.setParticleMaterial(material);
         layer.setLocalTransform(this.transform);
-        layer.prepareQuadList().addAll(quads);
+        if (context == ItemDisplayContext.GUI) {
+            if (this.guiQuads.size() >= 256) this.guiQuads.clear();
+            layer.prepareQuadList().addAll(this.guiQuads.computeIfAbsent(quads,
+                source -> source.stream().map(GeneratedShaxeModel::guiQuad).toList()));
+        } else {
+            layer.prepareQuadList().addAll(quads);
+        }
         layer.setExtents(() -> CuboidItemModelWrapper.computeExtents(quads));
         if (foil) layer.setFoilType(ItemStackRenderState.FoilType.STANDARD);
         if (material.sprite().isAnimated() || foil) output.setAnimated();
         output.appendModelIdentityElement(identity);
+    }
+
+    static BakedQuad guiQuad(BakedQuad quad) {
+        var original = quad.materialInfo();
+        var material = new BakedQuad.MaterialInfo(original.sprite(), original.layer(),
+            GuiItemLighting.TYPE, original.tintIndex(), false, 15, false);
+        return new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(),
+            quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(), quad.direction(), material,
+            quad.bakedNormals(), quad.bakedColors());
     }
 
     private Material.Baked material(ItemStack source, ItemModelResolver resolver,

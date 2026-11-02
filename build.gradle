@@ -7,6 +7,9 @@ group = mod_group_id
 base { archivesName = mod_id }
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 repositories { mavenCentral() }
+if (providers.gradleProperty('shaxeAetherialJar').isPresent()) {
+    dependencies { runtimeOnly files(providers.gradleProperty('shaxeAetherialJar').get()) }
+}
 neoForge {
     version = project.neo_version
     runs {
@@ -25,6 +28,7 @@ neoForge {
             gameDirectory = file('build/gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             systemProperty 'shaxe.tests', 'true'
+            programArguments.addAll '--tests', 'shaxe:*'
         }
     }
     mods { shaxe { sourceSet(sourceSets.main) } }

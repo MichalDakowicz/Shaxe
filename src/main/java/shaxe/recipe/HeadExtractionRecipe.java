@@ -58,7 +58,8 @@ public final class HeadExtractionRecipe extends CustomRecipe {
     @Override
     public ItemStack assemble(CraftingInput input) {
         Match match = find(input);
-        return match == null ? ItemStack.EMPTY : HeadItem.create(match.kind(), Heads.get(input.getItem(match.frameSlot()), match.kind()));
+        return match == null ? ItemStack.EMPTY : HeadItem.create(match.kind(), shaxe.SharedIntegrity.takeHead(
+            input.getItem(match.frameSlot()).copyWithCount(1), match.kind()));
     }
 
     @Override
@@ -67,7 +68,7 @@ public final class HeadExtractionRecipe extends CustomRecipe {
         Match match = find(input);
         if (match != null) {
             ItemStack frame = input.getItem(match.frameSlot()).copyWithCount(1);
-            Heads.set(frame, match.kind(), ItemStack.EMPTY);
+            shaxe.SharedIntegrity.takeHead(frame, match.kind());
             result.set(match.frameSlot(), frame);
         }
         return result;

@@ -15,11 +15,22 @@ public final class ShaxeEvents {
     private ShaxeEvents() {}
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(ShaxeEvents::beforeBlockBreak);
-        NeoForge.EVENT_BUS.addListener(ShaxeEvents::beforeAttack);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, ShaxeEvents::beforeBlockBreak);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, ShaxeEvents::beforeAttack);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, ShaxeEvents::beforeUse);
         NeoForge.EVENT_BUS.addListener(ShaxeEvents::miningSpeed);
         NeoForge.EVENT_BUS.addListener(ShaxeEvents::anvil);
         NeoForge.EVENT_BUS.addListener(ShaxeEvents::grindstone);
+    }
+
+    private static void beforeUse(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        ItemStack stack = event.getItemStack();
+        if (stack.getItem() instanceof ShaxeItem) {
+            var state = event.getLevel().getBlockState(event.getPos());
+            HeadKind kind = state.getBlock() instanceof net.minecraft.world.level.block.CampfireBlock
+                ? HeadKind.SHOVEL : Heads.miningHead(stack, state);
+            ShaxeEnchantments.select(stack, kind);
+        }
     }
 
     private static void beforeBlockBreak(BreakBlockEvent event) {

@@ -1,0 +1,25 @@
+{
+  "heads": [
+    {
+      "id": "minecraft:stone_pickaxe"
+    },
+    {
+      "id": "minecraft:stone_axe"
+    },
+    {
+      "id": "minecraft:copper_shovel"
+    }
+  ],
+  "pattern": [
+    "HPP",
+    "AS ",
+    " S "
+  ],
+  "key": {
+    "P": "#minecraft:stone_tool_materials",
+    "A": "#minecraft:stone_tool_materials",
+    "S": "minecraft:stick",
+    "H": "#minecraft:copper_tool_materials"
+  },
+  "type": "shaxe:shaxe_crafting"
+}

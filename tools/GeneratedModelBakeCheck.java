@@ -5,6 +5,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -16,9 +17,16 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.sprite.MaterialBaker;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.client.resources.model.sprite.TextureSlots;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.neoforged.neoforge.client.model.quad.BakedColors;
+import net.neoforged.neoforge.client.model.quad.BakedNormals;
 import net.neoforged.neoforge.client.entity.animation.json.AnimationLoader;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import java.util.List;
 
 /** Runs the actual item-model bake without starting Minecraft or creating a GPU device. */
 public final class GeneratedModelBakeCheck {
@@ -51,6 +59,7 @@ public final class GeneratedModelBakeCheck {
                 return first;
             };
             var reloaded = bakeAll(second, previousLiveAtlas);
+            checkGuiLighting(cold[0], first);
             for (int i = 0; i < PARTS.length; i++) {
                 check(sprite(cold[i]) == first, "Cold model lost its original sprite: " + PARTS[i]);
                 check(sprite(reloaded[i]) == second, "Reload retained the old atlas: " + PARTS[i]);
@@ -58,7 +67,32 @@ public final class GeneratedModelBakeCheck {
             }
             check(liveCalls.get() == 0, "Bake queried the live atlas " + liveCalls.get() + " times");
         }
-        System.out.println("All four generated item models bake before atlas initialization and use fresh reload sprites");
+        System.out.println("Generated models bake before atlas upload, reload cleanly, and use unlit GUI colors with unchanged hand materials");
+    }
+
+    private static void checkGuiLighting(GeneratedShaxeModel model, TextureAtlasSprite sprite) throws Exception {
+        Material.Baked material = new Material.Baked(sprite, false);
+        var info = BakedQuad.MaterialInfo.of(material, sprite.transparency(), -1, false, 0, false);
+        var quad = new BakedQuad(new Vector3f(0, 0, 1), new Vector3f(1, 0, 1),
+            new Vector3f(1, 1, 1), new Vector3f(0, 1, 1), 0, 0, 0, 0, Direction.SOUTH,
+            info, BakedNormals.UNSPECIFIED, BakedColors.of(0xFFB57943));
+        var layer = GeneratedShaxeModel.class.getDeclaredMethod("layer", ItemStackRenderState.class,
+            Material.Baked.class, List.class, ItemDisplayContext.class, boolean.class, Object.class);
+        layer.setAccessible(true);
+        var gui = new ItemStackRenderState();
+        var hand = new ItemStackRenderState();
+        layer.invoke(model, gui, material, List.of(quad), ItemDisplayContext.GUI, false, "gui");
+        layer.invoke(model, hand, material, List.of(quad), ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, false, "hand");
+        Field layers = ItemStackRenderState.class.getDeclaredField("layers");
+        layers.setAccessible(true);
+        var guiQuad = ((ItemStackRenderState.LayerRenderState[]) layers.get(gui))[0].prepareQuadList().getFirst();
+        var handQuad = ((ItemStackRenderState.LayerRenderState[]) layers.get(hand))[0].prepareQuadList().getFirst();
+        check(guiQuad.materialInfo().itemRenderType() == GuiItemLighting.TYPE && !gui.usesBlockLight(), "GUI retained shaded item pipeline");
+        check(guiQuad.bakedColors().equals(quad.bakedColors()) && guiQuad.packedUV0() == quad.packedUV0(), "GUI changed source colors or texels");
+        check(handQuad == quad, "GUI lighting change modified the held geometry/material");
+        var flags = GuiItemLighting.PIPELINE.getShaderDefines().flags();
+        check(flags.containsAll(List.of("EMISSIVE", "NO_CARDINAL_LIGHTING", "NO_OVERLAY"))
+            && !flags.contains("PER_FACE_LIGHTING"), "GUI shader can still darken the palette");
     }
 
     private static GeneratedShaxeModel[] bakeAll(TextureAtlasSprite pendingSprite, SpriteGetter live) throws Exception {

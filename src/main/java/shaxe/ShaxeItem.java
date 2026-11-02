@@ -21,6 +21,24 @@ public final class ShaxeItem extends Item {
         super(properties);
     }
 
+    @Override public void inventoryTick(ItemStack stack, net.minecraft.server.level.ServerLevel level,
+        net.minecraft.world.entity.Entity owner, net.minecraft.world.entity.EquipmentSlot slot) {
+        SharedIntegrity.normalize(stack);
+    }
+
+    @Override public int getUseDuration(ItemStack stack, LivingEntity user) {
+        return AetherialUse.canHold(user, stack) ? 72000 : super.getUseDuration(stack, user);
+    }
+
+    @Override public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
+        AetherialUse.tick(level, user, stack, remaining);
+    }
+
+    @Override public boolean releaseUsing(ItemStack stack, Level level, LivingEntity user, int remaining) {
+        AetherialUse.end(user);
+        return super.releaseUsing(stack, level, user, remaining);
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context,
             net.minecraft.world.item.component.TooltipDisplay display,

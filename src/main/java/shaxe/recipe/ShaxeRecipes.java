@@ -10,6 +10,8 @@ import shaxe.Shaxe;
 public final class ShaxeRecipes {
     private static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS =
         DeferredRegister.create(Registries.RECIPE_SERIALIZER, Shaxe.MOD_ID);
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ShaxeCraftRecipe>> SHAXE_CRAFTING =
+        SERIALIZERS.register("shaxe_crafting", () -> new RecipeSerializer<>(ShaxeCraftRecipe.CODEC, ShaxeCraftRecipe.STREAM_CODEC));
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<HeadConversionRecipe>> CONVERSION =
         SERIALIZERS.register("head_conversion", () -> new RecipeSerializer<>(HeadConversionRecipe.CODEC, HeadConversionRecipe.STREAM_CODEC));
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<HeadCraftRecipe>> HEAD_CRAFTING =

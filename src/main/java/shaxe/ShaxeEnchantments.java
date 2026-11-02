@@ -37,6 +37,7 @@ public final class ShaxeEnchantments {
         ItemStack source = Heads.get(stack, kind);
         if (!source.isEmpty()) {
             source.set(DataComponents.ENCHANTMENTS, merge(stack.getTagEnchantments(), source.getTagEnchantments(), source));
+            SharedIntegrity.project(stack, source);
         }
         return source;
     }
@@ -60,6 +61,7 @@ public final class ShaxeEnchantments {
 
     static void storeAfterUse(ItemStack stack, HeadKind kind, ItemStack original, ItemStack used) {
         if (!used.isEmpty()) {
+            SharedIntegrity.storeUsed(stack, used);
             var local = original.get(DataComponents.ENCHANTMENTS);
             if (local == null) {
                 used.remove(DataComponents.ENCHANTMENTS);

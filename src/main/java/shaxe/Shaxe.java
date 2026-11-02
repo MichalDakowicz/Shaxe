@@ -18,6 +18,12 @@ public final class Shaxe {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
     public static final DeferredRegister.DataComponents COMPONENTS =
         DeferredRegister.createDataComponents(net.minecraft.core.registries.Registries.DATA_COMPONENT_TYPE, MOD_ID);
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.UUID>> INTEGRITY_LINEAGE =
+        COMPONENTS.registerComponentType("integrity_lineage", builder -> builder.persistent(net.minecraft.core.UUIDUtil.CODEC)
+            .networkSynchronized(net.minecraft.core.UUIDUtil.STREAM_CODEC));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<HeadWear.Origin>> WEAR_ORIGIN =
+        COMPONENTS.registerComponentType("wear_origin", builder -> builder.persistent(HeadWear.Origin.CODEC)
+            .networkSynchronized(HeadWear.Origin.STREAM_CODEC));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> HEADS =
         COMPONENTS.registerComponentType("heads", builder -> builder
             .persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC));
@@ -48,6 +54,7 @@ public final class Shaxe {
         ShaxeRecipes.register(modBus);
         ShaxeCreativeTab.register(modBus);
         ShaxeGameTests.register(modBus);
+        ShaxeNetwork.register(modBus);
         ShaxeEvents.register();
     }
 

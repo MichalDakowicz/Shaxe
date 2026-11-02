@@ -10,7 +10,10 @@ import shaxe.Shaxe;
 public final class ShaxeClient {
     public ShaxeClient(IEventBus bus) {
         bus.addListener(ShaxeClient::models);
+        bus.addListener(GuiItemLighting::register);
         bus.addListener(SplitDurability::register);
+        bus.addListener(EnchantManagerOverlay::registerKeys);
+        EnchantManagerOverlay.install();
         ClientCheckScreen.install();
     }
 
